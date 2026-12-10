@@ -1,0 +1,6 @@
+{
+  "appId": "com.samin.taskreminder",
+  "appName": "Task Reminder",
+  "webDir": "www",
+  "plugins": { "LocalNotifications": { "iconColor": "#0d9488" } }
+}
