@@ -38,7 +38,22 @@ jobs:
           mkdir -p ~/.android
           cp keystore/debug.keystore ~/.android/debug.keystore
       - run: npx cap sync android
-      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package.json') }}
+      - name: Build APK (tries again if the download server is busy)
+        run: |
+          chmod +x android/gradlew
+          cd android
+          for i in 1 2 3 4 5; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Attempt $i failed (server busy?). Waiting 90 seconds, then trying again."
+            sleep 90
+          done
+          exit 1
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk TaskReminder.apk
       - uses: softprops/action-gh-release@v2
         with:
@@ -47,4 +62,3 @@ jobs:
           body: "Newest build. Download TaskReminder.apk below and install it over the old app."
           files: TaskReminder.apk
           make_latest: true
-
